@@ -27,6 +27,20 @@ Esta API foi construída com **Flask** e organizada para facilitar:
 - `pip`
 - Git
 - Docker e Node.js 20+, para o banco local
+- Google Cloud CLI (`gcloud`), para baixar o `.env` de produção do Drive
+
+### Instalação em um computador novo
+No Windows (PowerShell), instalar tudo de uma vez:
+```powershell
+winget install Git.Git Python.Python.3.12 OpenJS.NodeJS.LTS Docker.DockerDesktop Google.CloudSDK
+```
+Depois, fechar e abrir o terminal, abrir o Docker Desktop uma vez e conferir:
+```bash
+git --version && python --version && node --version && docker --version && gcloud --version
+```
+Os comandos `bash scripts/...` rodam no **Git Bash**, que vem com o Git.
+
+No Linux/macOS, instalar os mesmos programas pelo gerenciador de pacotes do sistema. O `gcloud` tem o passo a passo em https://cloud.google.com/sdk/docs/install.
 
 ---
 
@@ -58,12 +72,25 @@ pip install -r requirements.txt
 ```
 
 ## 4) Configurar variáveis de ambiente
-Gerar o `.env` na raiz:
+Gerar o `.env` na raiz, no Git Bash e com o ambiente virtual ativo. Escolher um dos dois, porque cada comando escreve o `.env` por cima do outro.
+
+**Banco local** (não precisa de conta nem de chave):
 ```bash
-npx -y supabase start          # banco local
-bash scripts/secrets.sh local  # .env do banco local
-bash scripts/secrets.sh pull   # .env de produção
+npx -y supabase start          # sobe o banco local no Docker
+bash scripts/secrets.sh local  # escreve o .env do banco local
 ```
+
+**Produção** (as chaves ficam no arquivo `viaja-backend.env` do Google Drive):
+```bash
+gcloud auth login --enable-gdrive-access  # só na primeira vez, em cada computador
+bash scripts/secrets.sh pull              # escreve o .env de produção
+```
+O login abre o navegador. Entrar com a **mesma conta Google que recebeu o compartilhamento do arquivo** e marcar a permissão do Google Drive na tela de autorização.
+
+Se der erro no `pull`:
+- `Sem login no Google`: rodar o `gcloud auth login --enable-gdrive-access` de novo.
+- `Não achei 'viaja-backend.env' no seu Drive`: a conta logada não é a que recebeu o arquivo. Conferir com `gcloud auth list` e pedir o compartilhamento para o e-mail certo.
+- Erro `403`: o login foi feito sem `--enable-gdrive-access`, ou a permissão do Drive ficou desmarcada. Refazer o login.
 
 ## 5) Iniciar a API
 ```bash
